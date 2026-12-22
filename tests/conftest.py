@@ -7,7 +7,7 @@ store uses the real Postgres from ``docker compose`` (skips if unreachable).
 import os
 
 os.environ.setdefault("MADMP_API_WIZARD_URL", "http://dsw.test")
-os.environ.setdefault("MADMP_API_WIZARD_DEFAULT_KM", "dsw:root:2.7.0")
+os.environ.setdefault("MADMP_API_WIZARD_DEFAULT_KM", "dsw.root:2.7.0")
 os.environ.setdefault(
     "MADMP_API_DATABASE_URL",
     "postgresql+asyncpg://madmp:madmp@localhost:5440/madmp",

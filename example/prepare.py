@@ -20,11 +20,11 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-BASE = "http://localhost:3000/wizard-api"
+BASE = "http://localhost:3000/api"
 EMAIL = "albert.einstein@example.com"
 PASSWORD = "password"  # noqa: S105  (documented demo credential)
 KM_FILE = Path(__file__).parent / "knowledge-models" / "dsw_root_2.7.0.km"
-KM_ID = "dsw:root:2.7.0"
+KM_ID = "dsw.root:2.7.0"
 
 # Question identifiers of the Common DSW Knowledge Model.
 CH_COLLECT = "b1df3c74-0b1f-4574-81c4-4cc2d780c1af"
@@ -77,11 +77,7 @@ def find_km(token: str) -> dict[str, Any] | None:
     result = request("GET", "/knowledge-model-packages?size=100", token=token)
     packages = result.get("_embedded", {}).get("knowledgeModelPackages", [])
     for package in packages:
-        ident = (
-            f"{package.get('organizationId')}:"
-            f"{package.get('kmId')}:{package.get('version')}"
-        )
-        if ident == KM_ID:
+        if f"{package.get('id')}:{package.get('version')}" == KM_ID:
             return package
     return None
 

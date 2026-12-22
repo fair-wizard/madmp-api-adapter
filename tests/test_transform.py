@@ -43,7 +43,7 @@ def test_base_profile_produces_required_fields():
 
 
 def test_profile_selection_by_km_id():
-    assert isinstance(get_profile("dsw:root:2.7.0"), DSWRootProfile)
+    assert isinstance(get_profile("dsw.root:2.7.0"), DSWRootProfile)
     assert not isinstance(get_profile("other:km:1.0.0"), DSWRootProfile)
     assert not isinstance(get_profile(None), DSWRootProfile)
 

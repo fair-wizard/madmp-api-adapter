@@ -5,7 +5,7 @@ database_url: postgresql+asyncpg://madmp:madmp@madmp-db:5432/madmp
 
 # Internal wizard-server; each call carries the request host as Host.
 wizard_url: http://dsw-server:3000
-wizard_default_km: dsw:root:2.7.0
+wizard_default_km: dsw.root:2.7.0
 
 wizards:
   mode: multi
@@ -15,4 +15,4 @@ wizards:
   allowed_hosts: ["*.dsw.example.org"]
   overrides:
     "special.dsw.example.org":
-      wizard_default_km: "org.example:special:1.0.0"
+      wizard_default_km: "org.example.special:1.0.0"

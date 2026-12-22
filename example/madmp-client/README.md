@@ -13,7 +13,7 @@ one exception is obtaining a token, which is a Wizard login.
 cd example/wizard && docker compose up -d       # Wizard on :3000
 cd ../.. && uv run python example/prepare.py --seed
 make db && make migrate                         # the adapter's own store
-MADMP_API_WIZARD_URL=http://localhost:3000 MADMP_API_WIZARD_DEFAULT_KM=dsw:root:2.7.0 make dev
+MADMP_API_WIZARD_URL=http://localhost:3000 MADMP_API_WIZARD_DEFAULT_KM=dsw.root:2.7.0 make dev
 ```
 
 ## Configuration
@@ -116,7 +116,7 @@ mid-run it prints the id it left behind.
 | `madmp_client.py` | `MadmpClient` — the five operations, query building, error mapping, request tracing |
 | `console.py` | colours, tables, key/value output |
 | `cli.py` | argparse front end |
-| `sample-dmp.json` | an RDA maDMP document that round-trips through the `dsw:root` mapping |
+| `sample-dmp.json` | an RDA maDMP document that round-trips through the `dsw.root` mapping |
 | `env.example` | configuration template — copy to `.env` |
 
 `sample-dmp.json` carries fields the request body requires (`dmp_id`,

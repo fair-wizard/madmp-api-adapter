@@ -1,10 +1,10 @@
-"""Async httpx client for the DSW / FAIR Wizard ``wizard-api``.
+"""Async httpx client for the DSW / FAIR Wizard API (5.0 or later).
 
 The caller's ``Authorization`` header is forwarded verbatim (per-user
 pass-through), so every call acts as the authenticated Wizard user. Wizard HTTP
 error statuses are translated into the adapter error hierarchy.
 
-Shapes here were verified against a live Wizard 4.33 instance (see
+Shapes here were verified against a live Wizard 5.0 instance (see
 ``example/``). Two quirks drive the design:
 
 * ``createdAt`` / ``updatedAt`` are exposed **only by the project list**
@@ -64,15 +64,14 @@ def parse_dt(value: str | None) -> datetime | None:
 
 
 def km_identifier(package: dict[str, Any] | None) -> str | None:
-    """Build the ``org:kmId:version`` identifier of a KM package."""
+    """Build the ``id:version`` coordinate of a KM package."""
     if not package:
         return None
-    org = package.get('organizationId')
-    km_id = package.get('kmId')
+    km_id = package.get('id')
     version = package.get('version')
-    if not (org and km_id and version):
+    if not (km_id and version):
         return None
-    return f'{org}:{km_id}:{version}'
+    return f'{km_id}:{version}'
 
 
 def _summary(project: dict[str, Any]) -> ProjectSummary:
@@ -217,10 +216,10 @@ class WizardClient:
         return response.json()
 
     async def resolve_km_package(self, reference: str) -> dict[str, Any]:
-        """Look up a KM package by UUID or ``org:kmId:version`` id.
+        """Look up a KM package by UUID or ``id:version`` coordinate.
 
         Returns the full package (unlike the trimmed variant embedded in
-        project payloads, which omits ``organizationId`` / ``kmId``).
+        project payloads, which omits ``id``).
         """
         is_uuid = (
             len(reference) == _UUID_LENGTH

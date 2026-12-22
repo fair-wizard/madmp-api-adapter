@@ -81,7 +81,7 @@ class SyncService:
         settings = await self._client.get_settings(uuid)
         questionnaire = await self._client.get_questionnaire(uuid)
         # Project settings carry the *full* KM package; the copies embedded
-        # in project list/create payloads omit organizationId and kmId.
+        # in project list/create payloads omit its id.
         km_id = (
             km_identifier(settings.get('knowledgeModelPackage'))
             or summary.km_id

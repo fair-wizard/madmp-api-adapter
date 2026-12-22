@@ -22,7 +22,7 @@ from madmp_api.tenancy import resolve_tenant
 from tests.conftest import ROWS
 
 _USER = {'uuid': 'u1', 'firstName': 'Ada', 'lastName': 'Lovelace'}
-_KM = {'organizationId': 'dsw', 'kmId': 'root', 'version': '2.7.0'}
+_KM = {'id': 'dsw.root', 'version': '2.7.0'}
 _MULTI: dict[str, Any] = {
     'wizard_url': 'http://dsw.test',
     'wizards': {'mode': 'multi', 'allowed_hosts': ['*.example.org']},
@@ -162,7 +162,7 @@ def test_single_mode_derives_public_id_base():
     )
 
     assert tenant.key == ''
-    assert tenant.api_url == 'http://server:3000/wizard-api'
+    assert tenant.api_url == 'http://server:3000/api'
     assert tenant.upstream_host is None
     assert tenant.dmp_id_base_url == 'https://dsw.local/madmp-api/dmps'
 
@@ -194,7 +194,7 @@ def test_multi_mode_forwards_tenant_host_to_internal_url():
     )
 
     assert tenant.key == 't1.example.org'
-    assert tenant.api_url == 'http://dsw.test/wizard-api'
+    assert tenant.api_url == 'http://dsw.test/api'
     assert tenant.upstream_host == 't1.example.org'
 
 
@@ -208,7 +208,7 @@ def test_multi_mode_url_template_calls_public_wizard():
     )
     tenant = resolve_tenant(_request({'host': 't1.example.org'}), settings)
 
-    assert tenant.api_url == 'https://t1.example.org/wizard-api'
+    assert tenant.api_url == 'https://t1.example.org/api'
     assert tenant.upstream_host is None
 
 
@@ -219,11 +219,11 @@ def test_multi_mode_tenant_overrides_first_match():
             'allowed_hosts': ['*.example.org'],
             'overrides': {
                 'special.example.org': {
-                    'wizard_default_km': 'org:special:1.0.0',
+                    'wizard_default_km': 'org.special:1.0.0',
                     'wizard_url': 'http://other-dsw:3000',
                     'dmp_id_base_url': 'https://ids.example/{host}',
                 },
-                '*': {'wizard_default_km': 'org:fallback:1.0.0'},
+                '*': {'wizard_default_km': 'org.fallback:1.0.0'},
             },
         },
     )
@@ -233,11 +233,11 @@ def test_multi_mode_tenant_overrides_first_match():
     )
     other = resolve_tenant(_request({'host': 'x.example.org'}), settings)
 
-    assert special.default_km == 'org:special:1.0.0'
-    assert special.api_url == 'http://other-dsw:3000/wizard-api'
+    assert special.default_km == 'org.special:1.0.0'
+    assert special.api_url == 'http://other-dsw:3000/api'
     assert special.upstream_host is None
     assert special.dmp_id_base_url == 'https://ids.example/special.example.org'
-    assert other.default_km == 'org:fallback:1.0.0'
+    assert other.default_km == 'org.fallback:1.0.0'
 
 
 @pytest.mark.parametrize('host', ['evil.test', 'example.org', ''])
@@ -253,7 +253,7 @@ def test_multi_mode_rejects_unlisted_hosts(host):
 @pytest.mark.asyncio
 async def test_multi_mode_sends_tenant_host_upstream(make_client):
     with respx.mock(assert_all_called=False) as mock:
-        _mock_wizard(mock, 'http://dsw.test/wizard-api', 'Tenant One')
+        _mock_wizard(mock, 'http://dsw.test/api', 'Tenant One')
         async with make_client(
             base_url='http://t1.example.org',
             **_MULTI,
@@ -282,7 +282,7 @@ async def test_tenants_do_not_share_cached_rows(make_client, db_engine):
     # this, but the store must not rely on it) yields two separate rows.
     with respx.mock(assert_all_called=False) as mock:
         for host, name in (('a', 'Tenant A'), ('b', 'Tenant B')):
-            base = f'http://{host}.dsw.test/wizard-api'
+            base = f'http://{host}.dsw.test/api'
             _mock_wizard(mock, base, name)
         # Each tenant host is pointed at its own stubbed Wizard.
         multi = {
@@ -319,7 +319,7 @@ async def test_tenants_do_not_share_cached_rows(make_client, db_engine):
 @pytest.mark.asyncio
 async def test_new_public_url_remaps_cached_row(make_client):
     with respx.mock(assert_all_called=False) as mock:
-        _mock_wizard(mock, 'http://dsw.test/wizard-api', 'P')
+        _mock_wizard(mock, 'http://dsw.test/api', 'P')
         ids = []
         for base_url in ('http://direct:8000', 'https://dsw.example'):
             async with make_client(base_url=base_url) as client:
@@ -341,7 +341,7 @@ async def test_mounted_like_engine_gateway(make_client, session_override):
     gateway.mount('/madmp', app)
 
     with respx.mock(assert_all_called=False) as mock:
-        _mock_wizard(mock, 'http://dsw.test/wizard-api', 'Mounted')
+        _mock_wizard(mock, 'http://dsw.test/api', 'Mounted')
         async with make_client(
             base_url='https://dsw.example',
             app=gateway,
@@ -399,7 +399,7 @@ async def test_first_request_migrates_without_lifespan(db_engine):
     gateway.mount('/madmp', app)  # lifespan events never reach ``app``
     try:
         with respx.mock(assert_all_called=False) as mock:
-            _mock_wizard(mock, 'http://dsw.test/wizard-api', 'Lazy')
+            _mock_wizard(mock, 'http://dsw.test/api', 'Lazy')
             async with AsyncClient(
                 transport=ASGITransport(app=gateway),
                 base_url='http://test',
@@ -425,7 +425,7 @@ async def test_custom_table_prefix_end_to_end(make_client, db_engine):
     await migrate.upgrade(db_engine, 'alt_')
     try:
         with respx.mock(assert_all_called=False) as mock:
-            _mock_wizard(mock, 'http://dsw.test/wizard-api', 'Prefixed')
+            _mock_wizard(mock, 'http://dsw.test/api', 'Prefixed')
             async with make_client(table_prefix='alt_') as client:
                 resp = await client.get('/dmps')
 

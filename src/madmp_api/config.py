@@ -80,10 +80,10 @@ class Settings(BaseSettings):
         extra='ignore',
     )
 
-    # DSW / FAIR Wizard backend (without the ``/wizard-api`` suffix). The
-    # default KM accepts either a package UUID or an ``org:kmId:version``.
+    # DSW / FAIR Wizard backend (without the ``/api`` suffix). The
+    # default KM accepts either a package UUID or an ``id:version``.
     wizard_url: str = 'http://localhost:3000'
-    wizard_default_km: str = 'dsw:root:2.7.0'
+    wizard_default_km: str = 'dsw.root:2.7.0'
 
     wizards: WizardsSettings = Field(default_factory=WizardsSettings)
 
