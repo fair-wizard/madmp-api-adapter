@@ -32,7 +32,7 @@ def create_app(config_path: str | None = None, **overrides: object) -> FastAPI:
     settings = load_settings(config_path, **overrides)
     app = FastAPI(
         title='maDMP API',
-        version='0.1.0',
+        version='0.2.0',
         description='RDA Common maDMP API adapter for DSW / FAIR Wizard',
         lifespan=_lifespan,
     )
