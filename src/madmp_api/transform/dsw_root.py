@@ -1,6 +1,6 @@
 """Question/answer identifiers of the Common DSW Knowledge Model.
 
-Captured from ``dsw:root:2.7.0`` (see ``example/knowledge-models``). Reply
+Captured from ``dsw.root:2.7.0`` (see ``example/knowledge-models``). Reply
 paths are dot-joined UUIDs: ``chapter.question`` for plain questions and
 ``chapter.list.item.question`` for items of a list question.
 """

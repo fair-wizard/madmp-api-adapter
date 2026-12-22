@@ -1,7 +1,7 @@
 """Per-request tenant resolution.
 
 Wizard resolves its tenant from nothing but the exact ``Host`` header of a
-wizard-api request (matched against ``tenant.server_domain``, port
+Wizard API request (matched against ``tenant.server_domain``, port
 included) and ignores ``X-Forwarded-Host``. In ``multi`` mode the public
 host a client used is therefore the tenant key, and it is replayed as the
 ``Host`` of every upstream call. Tokens are tenant-bound in the Wizard, so a
@@ -23,7 +23,7 @@ SINGLE_TENANT = ''
 @dataclass(frozen=True)
 class Tenant:
     key: str
-    # Base URL of the wizard-api (including the ``/wizard-api`` suffix).
+    # Base URL of the Wizard API (including the ``/api`` suffix).
     api_url: str
     # Host to send upstream, when it differs from ``api_url``'s own.
     upstream_host: str | None
@@ -72,7 +72,7 @@ def resolve_tenant(request: Request, settings: Settings) -> Tenant:
     if settings.wizards.mode == 'single':
         return Tenant(
             key=SINGLE_TENANT,
-            api_url=f'{settings.wizard_url.rstrip("/")}/wizard-api',
+            api_url=f'{settings.wizard_url.rstrip("/")}/api',
             upstream_host=None,
             default_km=settings.wizard_default_km,
             default_language=settings.default_language,
@@ -94,7 +94,7 @@ def resolve_tenant(request: Request, settings: Settings) -> Tenant:
     id_base = overrides.dmp_id_base_url or settings.dmp_id_base_url
     return Tenant(
         key=host,
-        api_url=f'{wizard_url.rstrip("/")}/wizard-api',
+        api_url=f'{wizard_url.rstrip("/")}/api',
         upstream_host=upstream_host,
         default_km=overrides.wizard_default_km or settings.wizard_default_km,
         default_language=overrides.default_language

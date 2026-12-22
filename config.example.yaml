@@ -7,11 +7,11 @@
 # with MADMP_API_, "__" for nesting and JSON for lists/maps, e.g.
 # MADMP_API_WIZARDS__ALLOWED_HOSTS='["*.x.org"]'.
 
-# DSW / FAIR Wizard, without the /wizard-api suffix. In multi mode this is
+# DSW / FAIR Wizard, without the /api suffix. In multi mode this is
 # the internal wizard-server that receives the request host as Host.
 wizard_url: http://localhost:3000
-# KM for DMPs created through POST /dmps (package UUID or org:kmId:version).
-wizard_default_km: dsw:root:2.7.0
+# KM for DMPs created through POST /dmps (package UUID or id:version).
+wizard_default_km: dsw.root:2.7.0
 
 wizards:
   # single: one Wizard (plain installation, which ignores Host).
@@ -30,12 +30,12 @@ wizards:
   # multi: per-host overrides, host glob -> settings; first match wins.
   overrides: {}
   #   "special.dsw.example.org":
-  #     wizard_default_km: org.example:special:1.0.0
+  #     wizard_default_km: org.example.special:1.0.0
   #     default_language: deu
   #     wizard_url: http://other-dsw:3000     # a separate Wizard, no Host override
   #     dmp_id_base_url: https://ids.example.org/{host}/dmps
   #   "*":
-  #     wizard_default_km: dsw:root:2.7.0
+  #     wizard_default_km: dsw.root:2.7.0
 
 # Intermediate store (asyncpg driver). It may share a database with other
 # applications: everything the adapter creates stays in the default schema

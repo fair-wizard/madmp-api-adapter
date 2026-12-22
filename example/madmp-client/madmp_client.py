@@ -235,7 +235,7 @@ def login(
     wizard_url = wizard_url or setting("WIZARD_URL", DEFAULT_WIZARD_URL)
     email = email or setting("WIZARD_EMAIL", DEFAULT_EMAIL)
     password = password or setting("WIZARD_PASSWORD", DEFAULT_PASSWORD)
-    url = f"{wizard_url.rstrip('/')}/wizard-api/tokens"
+    url = f"{wizard_url.rstrip('/')}/api/tokens"
     try:
         response = httpx.post(
             url,

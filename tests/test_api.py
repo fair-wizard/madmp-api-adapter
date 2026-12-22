@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from madmp_api.madmp.models import DMPData
 from madmp_api.store import repository
+from madmp_api.transform import dsw_root as km
 from tests.conftest import ROWS
 from tests.helpers import WIZARD_BASE, sample_dmp_document
 
@@ -22,12 +23,11 @@ _USER = {
 }
 # Wizard returns the *full* package only from /knowledge-model-packages and
 # project settings; project list/create payloads carry a trimmed copy
-# without organizationId/kmId. Profile selection must cope with both.
+# without its id. Profile selection must cope with both.
 _KM = {
     'uuid': 'km-uuid-1',
     'name': 'Common DSW Knowledge Model',
-    'organizationId': 'dsw',
-    'kmId': 'root',
+    'id': 'dsw.root',
     'version': '2.7.0',
 }
 _KM_SIMPLE = {
@@ -138,6 +138,26 @@ async def test_get_returns_last_modified(api_client):
     assert resp.json()['id'] == 'p1'
 
 
+async def test_dsw_root_replies_are_mapped(api_client):
+    # The profile is chosen by the package id that only settings carry; a
+    # mismatch silently falls back to a DMP without the real datasets.
+    ds_list = f'{km.CH_PRESERVE}.{km.Q_DATASETS}'
+    replies = {
+        ds_list: {'value': {'type': 'ItemListReply', 'value': ['i1']}},
+        f'{ds_list}.i1.{km.Q_DS_TITLE}': {
+            'value': {'type': 'StringReply', 'value': 'Reads'},
+        },
+    }
+    with respx.mock(assert_all_called=False) as mock:
+        _mock_wizard(mock, projects=[_project('p1')])
+        mock.get(f'{WIZARD_BASE}/projects/p1/questionnaire').mock(
+            return_value=httpx.Response(200, json={'replies': replies}),
+        )
+        resp = await api_client.get('/dmps/p1')
+
+    assert [d['title'] for d in resp.json()['dmp']['dataset']] == ['Reads']
+
+
 async def test_get_not_found(api_client):
     with respx.mock(assert_all_called=False) as mock:
         _mock_wizard(mock, projects=[])
@@ -188,7 +208,7 @@ async def test_create_round_trip(api_client, make_document):
     assert resp.status_code == 200
     assert resp.json()['id'] == 'new-1'
     assert settings.called
-    # Reply events are pushed for the dsw:root knowledge model.
+    # Reply events are pushed for the dsw.root knowledge model.
     assert content.called
     body = create.calls[0].request.read().decode()
     assert 'knowledgeModelPackageUuid' in body

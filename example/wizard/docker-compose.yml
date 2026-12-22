@@ -1,6 +1,6 @@
 services:
   server:
-    image: datastewardshipwizard/wizard-server:4.33
+    image: datastewardshipwizard/wizard-server:5.0
     platform: linux/amd64
     restart: always
     ports:
@@ -13,12 +13,12 @@ services:
       - host.docker.internal:host-gateway
 
   client:
-    image: datastewardshipwizard/wizard-client:4.33
+    image: datastewardshipwizard/wizard-client:5.0
     restart: always
     ports:
       - 127.0.0.1:8080:8080
     environment:
-      API_URL: http://localhost:3000/wizard-api
+      API_URL: http://localhost:3000/api
 
   postgres:
     image: postgres:18
@@ -43,7 +43,7 @@ services:
     environment:
       # Internal URL: a plain Wizard answers on any Host.
       MADMP_API_WIZARD_URL: http://server:3000
-      MADMP_API_WIZARD_DEFAULT_KM: dsw:root:2.7.0
+      MADMP_API_WIZARD_DEFAULT_KM: dsw.root:2.7.0
       MADMP_API_DATABASE_URL: postgresql+asyncpg://madmp:madmp@madmp-db:5432/madmp
     depends_on:
       madmp-db:

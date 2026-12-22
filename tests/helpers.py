@@ -1,6 +1,6 @@
 """Shared test constants and factories."""
 
-WIZARD_BASE = "http://dsw.test/wizard-api"
+WIZARD_BASE = "http://dsw.test/api"
 
 
 def sample_dmp_document() -> dict:

@@ -24,7 +24,7 @@ flowchart LR
     end
 
     store[("PostgreSQL<br/>maDMP projection")]
-    wizard["Wizard API<br/>/wizard-api"]
+    wizard["Wizard API<br/>/api"]
 
     client -- "Bearer: Wizard token" --> api
     api --> sync
@@ -79,7 +79,8 @@ MADMP_API_WIZARD_URL=http://localhost:3000 make dev
 ## Getting started
 
 Requirements: [uv](https://docs.astral.sh/uv/), Docker (for the local
-PostgreSQL store) and a reachable DSW / FAIR Wizard instance.
+PostgreSQL store) and a reachable DSW / FAIR Wizard instance, version 5.0
+or later (older ones serve their API under `/wizard-api`).
 
 ```bash
 make install            # sync dependencies

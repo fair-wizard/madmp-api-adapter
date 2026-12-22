@@ -20,13 +20,13 @@ cd ../.. && uv run python example/prepare.py --seed
 ```
 
 `prepare.py` is idempotent: it logs in, imports the bundled knowledge model
-(`dsw:root:2.7.0`) if missing, and with `--seed` creates a demo project with
+(`dsw.root:2.7.0`) if missing, and with `--seed` creates a demo project with
 questionnaire replies. Use `--print-token` to get an access token for `curl`.
 
 Then run the maDMP API against it:
 
 ```bash
-MADMP_API_WIZARD_URL=http://localhost:3000 MADMP_API_WIZARD_DEFAULT_KM=dsw:root:2.7.0 make dev
+MADMP_API_WIZARD_URL=http://localhost:3000 MADMP_API_WIZARD_DEFAULT_KM=dsw.root:2.7.0 make dev
 ```
 
 The maDMP API forwards your `Authorization` header to the Wizard, so use the
@@ -59,7 +59,7 @@ See [`madmp-client/README.md`](madmp-client/README.md) for the details.
 
 ## Preparation
 
-API specs: `http://localhost:3000/wizard-api/swagger-ui/`
+API specs: `http://localhost:3000/api/swagger-ui/`
 
 1. `POST /tokens` to obtain an access token
 2. `POST /knowledge-model-packages/bundle` to import knowledge models
@@ -67,20 +67,20 @@ API specs: `http://localhost:3000/wizard-api/swagger-ui/`
 4. `GET /projects/{uuid}/questionnaire` to obtain the questionnaire
 5. `POST /projects/{uuid}/events` to send events (replies) to the questionnaire
 
-### API details verified against this deployment (DSW 4.33)
+### API details verified against this deployment (DSW 5.0)
 
 These shapes drive the adapter's DSW client and are easy to get wrong:
 
 - `POST /tokens` returns `{"token": …, "expiresAt": …}`.
 - `POST /projects` requires **`knowledgeModelPackageUuid`** (a UUID — not the
-  `org:kmId:version` string) plus `name`, `visibility`, `sharing`,
+  `id:version` coordinate) plus `name`, `visibility`, `sharing`,
   `questionTagUuids`.
 - `PUT /projects/{uuid}/settings` requires `name`, `projectTags`, `isTemplate`.
 - **`createdAt` / `updatedAt` are returned only by the project *list***
   (`GET /projects`); neither `GET /projects/{uuid}` nor `.../settings` has them.
 - The `knowledgeModelPackage` embedded in project payloads is a trimmed copy
-  (`name`, `uuid`, `version`); `organizationId` and `kmId` — needed to identify
-  the knowledge model — appear only in `GET /projects/{uuid}/settings` and
+  (`name`, `uuid`, `version`); its `id` — needed to identify
+  the knowledge model — appears only in `GET /projects/{uuid}/settings` and
   `GET /knowledge-model-packages`.
 - Replies are keyed by a dot-joined UUID path: `chapter.question`, or
   `chapter.list.item.question` for list items. Values are tagged, e.g.
@@ -93,7 +93,7 @@ These shapes drive the adapter's DSW client and are easy to get wrong:
 
 ## Knowledge model mapping
 
-`dsw:root` question identifiers used by the adapter live in
+`dsw.root` question identifiers used by the adapter live in
 [`src/madmp_api/transform/dsw_root.py`](../src/madmp_api/transform/dsw_root.py);
 the bidirectional mapping is in `transform/profiles.py` (`DSWRootProfile`).
 Currently mapped: datasets (title, description, identifier + type, personal /

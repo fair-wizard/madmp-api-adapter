@@ -6,7 +6,7 @@ project — settings plus the authenticated user — and synthesises the RDA
 identifiers.
 
 :class:`DSWRootProfile` extends it with the real question mapping of the
-Common DSW Knowledge Model (``dsw:root``), reading questionnaire replies
+Common DSW Knowledge Model (``dsw.root``), reading questionnaire replies
 into datasets/contributors/projects/costs and writing them back as reply
 events.
 """
@@ -160,7 +160,7 @@ class MappingProfile:
 
 
 class DSWRootProfile(MappingProfile):
-    """Mapping for the Common DSW Knowledge Model (``dsw:root``)."""
+    """Mapping for the Common DSW Knowledge Model (``dsw.root``)."""
 
     def _replies(self, ctx: ProjectContext) -> r.Replies:
         replies = ctx.questionnaire.get('replies')
@@ -583,7 +583,7 @@ _DSW_ROOT_PROFILE = DSWRootProfile()
 
 
 def get_profile(km_id: str | None) -> MappingProfile:
-    """Select a profile from a ``org:kmId:version`` package identifier."""
-    if km_id and km_id.startswith('dsw:root:'):
+    """Select a profile from an ``id:version`` package coordinate."""
+    if km_id and km_id.startswith('dsw.root:'):
         return _DSW_ROOT_PROFILE
     return _BASE_PROFILE
